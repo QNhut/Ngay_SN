@@ -1,0 +1,104 @@
+:root{
+  --bg:#f6f9ff; --ink:#23263a; --paper:#fffdf7;
+  --cover:#6c5ce7; --cover2:#a29bfe; --glass:rgba(255,255,255,.55); --ring:#88e3ff;
+  --cover-img:url('https://images.unsplash.com/photo-1521510895919-46920266ddb0?q=80&w=1600&auto=format&fit=crop');
+  --cover-img-mobile:var(--cover-img);
+}
+html,body{height:100%}
+body{
+  margin:0; color:var(--ink); font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(1200px 700px at 5% -10%, #fff 0 40%, #f4f7ff 50%, #ebf4ff 75%, #e9f7ff 100%),
+    linear-gradient(120deg, #f7fbff 0%, #f5f0ff 100%); overflow:hidden;
+}
+/* blobs */
+.blobs{position:fixed; inset:-10vmax; z-index:-1; filter:blur(40px) saturate(1.05) opacity(.85)}
+.blobs::before,.blobs::after{content:""; position:absolute; border-radius:50%; width:40vmax; height:40vmax;}
+.blobs::before{background:radial-gradient(circle at 30% 30%, #ffd2f2, transparent 60%), radial-gradient(circle at 70% 70%, #c7e5ff, transparent 60%); animation:drift 24s ease-in-out infinite alternate; left:-10vmax; top:-6vmax}
+.blobs::after{background:radial-gradient(circle at 60% 30%, #ffe7b0, transparent 60%), radial-gradient(circle at 30% 70%, #d1c9ff, transparent 60%); animation:drift2 28s ease-in-out infinite alternate; right:-8vmax; bottom:-10vmax}
+@keyframes drift{to{transform:translate(10vmax,6vmax) rotate(15deg)}} @keyframes drift2{to{transform:translate(-8vmax,-10vmax) rotate(-12deg)}}
+
+.wrap{min-height:100%; display:grid; place-items:center; padding:18px}
+.scene{position:relative; width:min(980px,96vw); height:min(640px,85svh); perspective:1600px; user-select:none;}
+.scene::before{content:""; position:absolute; inset:-2px; border-radius:28px; padding:2px; background:linear-gradient(120deg,#a5b4fc,#fbc2eb,#a1ffef);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none;}
+.glass{position:absolute; inset:0; border-radius:26px; background:var(--glass); backdrop-filter:blur(8px) saturate(1.2); -webkit-backdrop-filter:blur(8px) saturate(1.2); box-shadow:0 20px 70px rgba(30,34,90,.18);}
+
+/* cover */
+.cover-split{position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; z-index:40; border-radius:24px; overflow:hidden}
+.cover-split.photo .half{background:none}
+.cover-split.photo .half.left,.cover-split.photo .half.right{background-image:var(--cover-img); background-size:200% 100%; background-repeat:no-repeat}
+.cover-split.photo .half.left{background-position:left center}
+.cover-split.photo .half.right{background-position:right center}
+.cover-split.open .half.left{transform:rotateY(-170deg) translateX(-4%); transition:transform .95s cubic-bezier(.2,.8,.2,1)}
+.cover-split.open .half.right{transform:rotateY(170deg) translateX(4%); transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+/* khi mở xong: không chặn click & không che */
+.cover-split.open{z-index:5; pointer-events:none}
+
+/* stage + envelope */
+.stage{position:absolute; inset:0; display:grid; place-items:center; z-index:10}
+.envelope{position:relative; width:min(780px,88%); aspect-ratio: 4/2.6; overflow:hidden; transform-style:preserve-3d;}
+.env-body{position:absolute; inset:0; background:linear-gradient(180deg,#ffe1f1,#ffd6ee); border-radius:18px; box-shadow:0 16px 50px rgba(0,0,0,.18); z-index:1;}
+.env-flap{position:absolute; left:0; right:0; top:0; height:56%; background:linear-gradient(180deg,#ffd3ea,#ffc4e3);
+  clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top center; box-shadow:0 10px 20px rgba(0,0,0,.08) inset; border-top-left-radius:18px; border-top-right-radius:18px;
+  transition:transform .9s cubic-bezier(.2,.8,.2,1); z-index:4; backface-visibility:hidden;}
+.env-flap.open{transform:rotateX(180deg)}
+
+/* letter */
+.letter{position:absolute; left:4%; right:4%; top:8%; bottom:8%; background:var(--paper); border-radius:16px; display:flex; align-items:center; justify-content:center; padding:30px;
+  transform:translateY(42%) scale(.96); box-shadow:0 12px 35px rgba(0,0,0,.18); transition:transform .9s cubic-bezier(.19,.8,.24,1); z-index:2; transform-origin:center bottom; will-change:transform,box-shadow;}
+.letter::after{content:""; position:absolute; inset:-1px; border-radius:inherit; background:linear-gradient(120deg,rgba(255,255,255,0) 45%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 55%); transform:translateX(-120%); pointer-events:none}
+.letter.start{transform:translateY(22%) translateZ(-60px) rotateX(6deg) scale(.96); box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.letter.raising{animation:letterPop 1000ms cubic-bezier(.2,.8,.2,1) forwards; z-index:2}
+.letter.raised{transform:translateY(-6%) translateZ(0) scale(1); z-index:6}
+@keyframes letterPop{
+  0%{transform:translateY(22%) translateZ(-60px) rotateX(6deg) scale(.96); box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  70%{transform:translateY(-4%) translateZ(10px) rotateX(0) scale(1.01); box-shadow:0 18px 40px rgba(0,0,0,.22)}
+  100%{transform:translateY(-6%) translateZ(0) rotateX(0) scale(1); box-shadow:0 12px 35px rgba(0,0,0,.18)}
+}
+
+/* env mouth che lúc đầu, sau đó thu lên và mờ dần */
+.env-mouth{
+  position:absolute; left:0; right:0; top:30%; bottom:0; z-index:3; pointer-events:none;
+  background:linear-gradient(180deg,#ffe1f1,#ffd6ee);
+  border-bottom-left-radius:18px; border-bottom-right-radius:18px;
+  box-shadow:0 -8px 18px rgba(0,0,0,.06) inset, 0 6px 12px rgba(0,0,0,.05) inset;
+  clip-path:inset(0 0 0 0 round 0 0 18px 18px);
+  transition:clip-path .45s ease, opacity .45s ease;
+}
+.env-mouth.opened{ clip-path:inset(100% 0 0 0 round 0 0 18px 18px); opacity:0; z-index:1; }
+
+/* pages */
+.page{position:absolute; inset:0; display:grid; place-items:center; padding:28px; text-align:center; opacity:0; transform:translateY(8px) scale(.98); transition:.4s ease}
+.page.active{opacity:1; transform:translateY(0) scale(1)}
+.page h2{font-weight:800; font-size:clamp(1.2rem,2.6vw,1.8rem); margin:0 0 .35rem}
+.page p{max-width:52ch; margin:0; line-height:1.7}
+
+/* final */
+.final{position:absolute; inset:0; display:grid; place-items:center; background:rgba(255,255,255,.97); opacity:0; pointer-events:none; transition:.5s; z-index:30}
+.final.active{opacity:1; pointer-events:auto}
+.final img{max-width:min(860px,94%); max-height:72vh; border-radius:18px; box-shadow:0 18px 60px rgba(0,0,0,.25)}
+
+/* misc */
+.tap{position:absolute; bottom:14px; left:50%; transform:translateX(-50%); font-size:.95rem; opacity:.6; user-select:none}
+.start-btn{position:absolute; z-index:50; top:50%; left:50%; transform:translate(-50%,-50%); padding:.9rem 1.3rem; border-radius:999px; border:0; font-weight:700; background:linear-gradient(135deg,#fff,#f7f5ff); box-shadow:0 .5rem 2rem rgba(108,92,231,.35); cursor:pointer}
+.start-btn:hover{transform:translate(-50%,-50%) scale(1.03)}
+.countdown{position:absolute; inset:0; display:grid; place-items:center; z-index:60; color:#fff; font-weight:900; font-size:clamp(42px,9.5vw,120px)}
+.cd-wrap{position:relative; width:min(200px,26vw); aspect-ratio:1/1; display:grid; place-items:center}
+.ring{position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--ring) var(--pct,0%), rgba(255,255,255,.2) 0); box-shadow:0 10px 30px rgba(0,0,0,.2) inset, 0 8px 20px rgba(0,0,0,.15)}
+.ring::after{content:""; position:absolute; inset:12px; background:rgba(0,0,0,.35); border-radius:50%; backdrop-filter:blur(2px)}
+.cd-num{position:relative; z-index:2; text-shadow:0 6px 30px rgba(0,0,0,.4)}
+.hidden{display:none!important}
+.intro{position:fixed; inset:0; background:#000; display:grid; place-items:center; z-index:100}
+.intro .start-btn{background:#fff; box-shadow:0 .5rem 2rem rgba(0,0,0,.4)}
+.open-btn{position:absolute; z-index:55; top:50%; left:50%; transform:translate(-50%,-50%); padding:.9rem 1.3rem; border-radius:999px; border:0; font-weight:700; background:linear-gradient(135deg,#fff,#f7f5ff); box-shadow:0 .5rem 2rem rgba(108,92,231,.35)}
+.open-btn:hover{transform:translate(-50%,-50%) scale(1.03)}
+.ctrls{position:absolute; top:14px; right:14px; z-index:70; display:flex; gap:.5rem}
+.ctrls .btn{backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+
+@media (max-width:640px){
+  .cover-split.photo .half.left,.cover-split.photo .half.right{background-image:var(--cover-img-mobile)}
+  .scene{height:min(640px,92svh)} .letter{padding:22px}
+}
